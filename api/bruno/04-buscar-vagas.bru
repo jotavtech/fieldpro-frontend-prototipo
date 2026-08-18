@@ -5,7 +5,7 @@ meta {
 }
 
 get {
-  url: {{baseUrl}}/vagas/perto-de-mim?latitude=-23.5505&longitude=-46.6333&raio_km=30&especialidade=limpeza&limite=20
+  url: {{baseUrl}}/vagas/perto-de-mim?latitude=-23.5505&longitude=-46.6333&raio_km=100&especialidade=garcom&limite=20&data=2026-08-20&valor_min=5000&valor_max=30000
   body: none
   auth: none
 }
@@ -13,12 +13,12 @@ get {
 params:query {
   latitude: -23.5505
   longitude: -46.6333
-  raio_km: 30
-  especialidade: limpeza
+  raio_km: 100
+  especialidade: garcom
   limite: 20
-  ~data: 2026-08-20
-  ~valor_min: 5000
-  ~valor_max: 30000
+  data: 2026-08-20
+  valor_min: 5000
+  valor_max: 30000
 }
 
 vars:post-response {

@@ -1,0 +1,56 @@
+{
+  "version": "2.0.0",
+  "options": {
+    // Força bash: os comandos usam $!, trap e until, que não são sintaxe de fish/zsh.
+    "shell": { "executable": "/bin/bash", "args": ["-c"] }
+  },
+  "tasks": [
+    {
+      "label": "bench (sobe tudo, mede e derruba)",
+      "detail": "Postgres + Redis, schema, seed, API em background, autocannon a 500 req/s",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/api" },
+      "command": "set -e; docker compose up -d --wait; npm run db:migrate; npm run seed > /dev/null; npm start > /tmp/fieldpro-api.log 2>&1 & API=$!; trap 'kill $API 2>/dev/null' EXIT; until curl -sf localhost:3000/saude > /dev/null; do sleep 0.5; done; npm run bench",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "group": "test"
+    },
+    {
+      "label": "api: rodar",
+      "detail": "sobe Postgres + Redis e deixa a API na porta 3000 (pare pelo ícone de lixeira)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/api" },
+      "command": "set -e; docker compose up -d --wait; npm start",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "api: testes",
+      "detail": "18 testes de integração (precisa do docker compose de pé)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/api" },
+      "command": "docker compose up -d --wait && npm test",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "api: demo ponta a ponta",
+      "detail": "reseed + demo.sh: ondas, edição versionada, aceites simultâneos e cap diário",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}/api" },
+      "command": "npm run seed > /dev/null && ./demo.sh",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "front: rodar",
+      "detail": "Vite na 5173 (precisa da API na 3000)",
+      "type": "shell",
+      "options": { "cwd": "${workspaceFolder}" },
+      "command": "npm run dev",
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    }
+  ]
+}
